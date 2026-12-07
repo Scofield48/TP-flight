@@ -22,6 +22,8 @@ abstract class Controller
     {
         $data['appName'] = Flight::get('config')['app']['name'];
         $data['tagline'] = Flight::get('config')['app']['tagline'];
+        $data['currentUser'] = Auth::user();
+        $data['flash'] = Auth::consumeFlash();
 
         Flight::render($view, $data, 'content');
         Flight::render('layouts/main', $data);
@@ -31,5 +33,11 @@ abstract class Controller
     protected function redirect(string $url): void
     {
         Flight::redirect($url);
+    }
+
+    protected function notFound(): void
+    {
+        Flight::response()->status(404);
+        $this->render('errors/404', ['title' => 'Page introuvable']);
     }
 }
