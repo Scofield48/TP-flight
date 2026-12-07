@@ -22,11 +22,16 @@ final class Database
     public static function pdo(): PDO
     {
         if (self::$pdo === null) {
+            $directory = dirname(self::$path);
+            if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+                throw new \RuntimeException('Impossible de créer le dossier de stockage.');
+            }
+
             self::$pdo = new PDO('sqlite:' . self::$path);
             self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             self::$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-            // SQLite n'applique les clés étrangères que si on l'active
             self::$pdo->exec('PRAGMA foreign_keys = ON');
+            self::$pdo->exec('PRAGMA busy_timeout = 5000');
         }
 
         return self::$pdo;
