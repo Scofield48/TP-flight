@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Illustration automobile RMC</title>
+  <desc id="description">Silhouette d'une voiture sur un fond bleu nuit dégradé.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#152a46"/>
+      <stop offset="1" stop-color="#355a7d"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#b9c9d8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#background)"/>
+  <circle cx="930" cy="145" r="115" fill="#ffffff" opacity=".08"/>
+  <path d="M170 525h75l68-145c19-40 56-65 100-68l265-18c47-3 87 14 119 51l116 134 91 28c34 10 56 40 56 76v39H190v-51c0-25 0-46-20-46z" fill="url(#body)"/>
+  <path d="m391 345 267-18c31-2 57 8 79 31l89 101H303l45-94c9-12 24-19 43-20z" fill="#8ca8bf"/>
+  <path d="m430 350-65 108h189V337l-163 13c-12 1-22 4-29 12zM582 336v122h209l-73-82c-17-20-37-29-62-27z" fill="#203b56"/>
+  <path d="M188 526h843c34 0 62 28 62 62v18H190v-51c0-12-1-21-2-29z" fill="#e8eef4"/>
+  <circle cx="365" cy="596" r="70" fill="#142538"/>
+  <circle cx="365" cy="596" r="38" fill="#c5d2de"/>
+  <circle cx="365" cy="596" r="15" fill="#526b82"/>
+  <circle cx="900" cy="596" r="70" fill="#142538"/>
+  <circle cx="900" cy="596" r="38" fill="#c5d2de"/>
+  <circle cx="900" cy="596" r="15" fill="#526b82"/>
+  <path d="M220 520h74l-31 45h-75c4-20 15-36 32-45z" fill="#eaf4ff"/>
+  <path d="M1008 516h48c21 0 38 14 44 34h-71z" fill="#d55c56"/>
+</svg>

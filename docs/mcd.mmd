@@ -1,0 +1,79 @@
+erDiagram
+    USERS ||--o{ ORDERS : enregistre
+    CUSTOMERS ||--o{ ORDERS : effectue
+    CATEGORIES ||--o{ PRODUCTS : classe
+    ORDERS ||--|{ ORDER_LINES : contient
+    PRODUCTS ||--o{ ORDER_LINES : concerne
+    ORDERS ||--o{ PAYMENTS : recoit
+    ORDERS ||--o| RETURNS : possede
+    ORDERS ||--o| RENTAL_CONTRACTS : contractualise
+    USERS ||--o{ AUDIT_LOGS : effectue
+
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        string role
+    }
+    CUSTOMERS {
+        int id PK
+        string name
+        string first_name
+        string phone
+        string email
+        string cin_number UK
+    }
+    CATEGORIES {
+        int id PK
+        string name UK
+        string description
+    }
+    PRODUCTS {
+        int id PK
+        int category_id FK
+        string registration UK
+        string brand
+        string model
+        int daily_price
+        string status
+    }
+    ORDERS {
+        int id PK
+        int customer_id FK
+        int user_id FK
+        string status
+        int total
+    }
+    ORDER_LINES {
+        int id PK
+        int order_id FK
+        int product_id FK
+        date start_date
+        date end_date
+        int daily_price
+    }
+    PAYMENTS {
+        int id PK
+        int order_id FK
+        int amount
+        string payment_method
+        datetime payment_date
+    }
+    RETURNS {
+        int id PK
+        int order_id FK_UK
+        datetime return_date
+        int extra_fee
+    }
+    RENTAL_CONTRACTS {
+        int id PK
+        int order_id FK_UK
+        string contract_number UK
+    }
+    AUDIT_LOGS {
+        int id PK
+        int user_id FK
+        string action
+        datetime created_at
+    }
