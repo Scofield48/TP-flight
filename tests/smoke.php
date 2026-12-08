@@ -45,37 +45,44 @@ $storedPhoto = VehicleImages::forProduct([
 ]);
 expect($storedPhoto['src'] === '/img/vehicle-real.jpg' && !$storedPhoto['is_demo'], 'Stored vehicle photos must take precedence over demo images.');
 
-expect(Auth::register('Admin Test', 'admin@example.test', 'CorrectHorseBattery9') === Auth::ROLE_ADMIN, 'First signup must be admin.');
+expect(Auth::register('First User Test', 'first@example.test', 'CorrectHorseBattery9') === Auth::ROLE_USER, 'First public signup must never grant administrator privileges.');
+expect(
+    $pdo->query("SELECT role FROM users WHERE email = 'first@example.test'")->fetchColumn() === Auth::ROLE_USER,
+    'The first public signup must be stored as a regular user.'
+);
 expect(Auth::register('User Test', 'user@example.test', 'CorrectHorseBattery9') === Auth::ROLE_USER, 'Later signup must be a regular user.');
-expect(Auth::attempt('admin@example.test', 'CorrectHorseBattery9'), 'Valid login must succeed.');
-expect(!Auth::attempt('admin@example.test', 'incorrect-password'), 'Invalid login must fail.');
-$reset = PasswordReset::issue('admin@example.test');
+expect(Auth::attempt('first@example.test', 'CorrectHorseBattery9'), 'Valid login must succeed.');
+expect(Auth::homePath() === '/products', 'Users must be redirected to the vehicle catalogue after authentication.');
+expect(!Auth::attempt('first@example.test', 'incorrect-password'), 'Invalid login must fail.');
+$reset = PasswordReset::issue('first@example.test');
 expect(is_array($reset) && isset($reset['token']) && PasswordReset::isValid($reset['token']), 'Reset token must be issued and valid.');
-expect(PasswordReset::issue('admin@example.test') === ['throttled' => true], 'Reset requests must be throttled per account.');
+expect(PasswordReset::issue('first@example.test') === ['throttled' => true], 'Reset requests must be throttled per account.');
 expect(PasswordReset::consume($reset['token'], 'NewPasswordForRMC2026'), 'Valid reset token must update the password.');
 expect(!PasswordReset::isValid($reset['token']), 'Consumed reset token must not be reusable.');
 $pdo->prepare(
     'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)'
 )->execute([
-    (int) $pdo->query("SELECT id FROM users WHERE email = 'admin@example.test'")->fetchColumn(),
+    (int) $pdo->query("SELECT id FROM users WHERE email = 'first@example.test'")->fetchColumn(),
     hash('sha256', 'expired-test-token'),
     '2000-01-01 00:00:00',
 ]);
 expect(!PasswordReset::isValid('expired-test-token'), 'Expired reset tokens must not be accepted.');
 Auth::logout();
-expect(!Auth::attempt('admin@example.test', 'CorrectHorseBattery9'), 'Reset must invalidate the old password.');
-expect(Auth::attempt('admin@example.test', 'NewPasswordForRMC2026'), 'Reset must accept the new password.');
+expect(!Auth::attempt('first@example.test', 'CorrectHorseBattery9'), 'Reset must invalidate the old password.');
+expect(Auth::attempt('first@example.test', 'NewPasswordForRMC2026'), 'Reset must accept the new password.');
 
 $customerData = [
     'name' => 'Test',
     'first_name' => 'Client',
     'phone' => '0340000001',
-    'email' => null,
+    'email' => 'first@example.test',
     'address' => null,
     'cin_number' => 'TEST-CIN-001',
 ];
 $customerId = Customer::create($customerData);
 expect(Customer::findActive($customerId) !== null, 'Created customer must be available.');
+expect(count(Customer::optionsForEmail('first@example.test')) === 1, 'Users must see only their own customer record when reserving.');
+expect(Customer::optionsForEmail('user@example.test') === [], 'Users must not receive customer choices belonging to another account.');
 expect(Customer::paginate('TEST-CIN-001', 1, 10)['total'] === 1, 'Customer search must find the CIN.');
 
 try {
@@ -85,7 +92,8 @@ try {
     expect(str_contains($exception->getMessage(), 'UNIQUE'), 'Duplicate CIN must fail due to uniqueness.');
 }
 
-$userId = (int) $pdo->query("SELECT id FROM users WHERE email = 'admin@example.test'")->fetchColumn();
+$userId = (int) $pdo->query("SELECT id FROM users WHERE email = 'first@example.test'")->fetchColumn();
+$otherUserId = (int) $pdo->query("SELECT id FROM users WHERE email = 'user@example.test'")->fetchColumn();
 $productId = (int) $pdo->query("SELECT id FROM products WHERE registration = 'DEMO-001'")->fetchColumn();
 $secondProductId = (int) $pdo->query("SELECT id FROM products WHERE registration = 'DEMO-002'")->fetchColumn();
 $rentalStart = date('Y-m-d', strtotime('-1 day'));
@@ -101,6 +109,23 @@ $pendingA = Reservation::create([
     'daily_price' => 180000,
     'total' => 540000,
 ]);
+expect(Auth::canManageReservation(['user_id' => $userId]), 'A user must be allowed to manage their own reservation.');
+Auth::logout();
+expect(Auth::attempt('user@example.test', 'CorrectHorseBattery9'), 'Second user login must succeed.');
+expect(!Auth::canManageReservation(['user_id' => $userId]), 'A regular user must not manage another user reservation.');
+$pdo->prepare('UPDATE users SET role = :role WHERE id = :id')->execute(['role' => Auth::ROLE_MANAGER, 'id' => $otherUserId]);
+Auth::logout();
+expect(Auth::attempt('user@example.test', 'CorrectHorseBattery9'), 'Manager login must succeed.');
+expect(Auth::homePath() === '/dashboard', 'Managers must be redirected to the dashboard after authentication.');
+expect(Auth::canManageReservation(['user_id' => $userId]), 'A manager must be allowed to manage another user reservation.');
+$pdo->prepare('UPDATE users SET role = :role WHERE id = :id')->execute(['role' => Auth::ROLE_ADMIN, 'id' => $otherUserId]);
+Auth::logout();
+expect(Auth::attempt('user@example.test', 'CorrectHorseBattery9'), 'Administrator login must succeed.');
+expect(Auth::homePath() === '/users', 'Administrators must be redirected to account management after authentication.');
+expect(!Auth::canManageReservation(['user_id' => $userId]), 'Administrators must not inherit manager access to reservations.');
+$pdo->prepare('UPDATE users SET role = :role WHERE id = :id')->execute(['role' => Auth::ROLE_USER, 'id' => $otherUserId]);
+Auth::logout();
+expect(Auth::attempt('first@example.test', 'NewPasswordForRMC2026'), 'Reservation owner login must succeed.');
 $pendingB = Reservation::create([
     'customer_id' => $customerId,
     'user_id' => $userId,
@@ -110,6 +135,24 @@ $pendingB = Reservation::create([
     'daily_price' => 180000,
     'total' => 540000,
 ]);
+$otherReservationId = Reservation::create([
+    'customer_id' => $customerId,
+    'user_id' => $otherUserId,
+    'product_id' => $productId,
+    'start_date' => $rentalStart,
+    'end_date' => $rentalEnd,
+    'daily_price' => 100000,
+    'total' => 300000,
+]);
+$userReservations = Reservation::paginate(['status' => '', 'search' => ''], 1, 10, $userId);
+expect(
+    count(array_filter($userReservations['rows'], static fn (array $row): bool => (int) $row['id'] === $otherReservationId)) === 0,
+    'A user reservation list must not include another user reservation.'
+);
+expect(
+    count(array_filter($userReservations['rows'], static fn (array $row): bool => (int) $row['id'] === $pendingA)) === 1,
+    'A user reservation list must include their own reservation.'
+);
 expect(Reservation::changeStatus($pendingA, ['en_attente'], 'confirmee'), 'An available pending reservation must be confirmable.');
 expect(Reservation::changeStatus($pendingA, ['confirmee'], 'active'), 'A confirmed reservation must start as a rental.');
 try {

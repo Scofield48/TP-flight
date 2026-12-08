@@ -18,7 +18,7 @@ final class CustomerController extends Controller
 
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $search = trim((string) Flight::request()->query->search);
         $page = max(1, (int) Flight::request()->query->page);
         $result = Customer::paginate($search, $page, self::PER_PAGE);
@@ -42,7 +42,7 @@ final class CustomerController extends Controller
 
     public function create(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $this->render('customers/form', [
             'title' => 'Nouveau client',
             'customer' => [],
@@ -53,7 +53,7 @@ final class CustomerController extends Controller
 
     public function store(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $data = $this->validatedData();
         if (isset($data['errors'])) {
@@ -85,7 +85,7 @@ final class CustomerController extends Controller
 
     public function show(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $customer = Customer::findActive((int) $id);
         if ($customer === null) {
             $this->notFound();
@@ -101,7 +101,7 @@ final class CustomerController extends Controller
 
     public function edit(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $customer = Customer::findActive((int) $id);
         if ($customer === null) {
             $this->notFound();
@@ -118,7 +118,7 @@ final class CustomerController extends Controller
 
     public function update(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $customer = Customer::findActive((int) $id);
         if ($customer === null) {
@@ -157,7 +157,7 @@ final class CustomerController extends Controller
 
     public function delete(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $customer = Customer::findActive((int) $id);
         if ($customer === null) {

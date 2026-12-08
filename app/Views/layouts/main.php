@@ -33,17 +33,20 @@ $isCurrentPage = static function (string $href) use ($requestPath): bool {
         <nav class="site-navigation" aria-label="Navigation principale">
             <div class="nav-links">
                 <?php if (!empty($currentUser)): ?>
-                    <a class="site-nav-link<?= $isCurrentPage('/customers') ? ' is-active' : '' ?>" href="/customers" <?= $isCurrentPage('/customers') ? 'aria-current="page"' : '' ?>>Clients</a>
-                    <a class="site-nav-link<?= $isCurrentPage('/products') ? ' is-active' : '' ?>" href="/products" <?= $isCurrentPage('/products') ? 'aria-current="page"' : '' ?>>Véhicules</a>
-                    <a class="site-nav-link<?= $isCurrentPage('/categories') ? ' is-active' : '' ?>" href="/categories" <?= $isCurrentPage('/categories') ? 'aria-current="page"' : '' ?>>Catégories</a>
-                    <a class="site-nav-link<?= $isCurrentPage('/reservations') ? ' is-active' : '' ?>" href="/reservations" <?= $isCurrentPage('/reservations') ? 'aria-current="page"' : '' ?>>Réservations</a>
-                    <a class="site-nav-link<?= $isCurrentPage('/payments') ? ' is-active' : '' ?>" href="/payments" <?= $isCurrentPage('/payments') ? 'aria-current="page"' : '' ?>>Paiements</a>
-                    <?php if (in_array($currentUser['role'], [\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN], true)): ?>
+                    <?php if ($currentUser['role'] === \App\Core\Auth::ROLE_USER): ?>
+                        <a class="site-nav-link<?= $isCurrentPage('/products') ? ' is-active' : '' ?>" href="/products" <?= $isCurrentPage('/products') ? 'aria-current="page"' : '' ?>>Véhicules</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/categories') ? ' is-active' : '' ?>" href="/categories" <?= $isCurrentPage('/categories') ? 'aria-current="page"' : '' ?>>Catégories</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/reservations') ? ' is-active' : '' ?>" href="/reservations" <?= $isCurrentPage('/reservations') ? 'aria-current="page"' : '' ?>>Mes réservations</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/profile') ? ' is-active' : '' ?>" href="/profile" <?= $isCurrentPage('/profile') ? 'aria-current="page"' : '' ?>>Mon profil</a>
+                    <?php elseif ($currentUser['role'] === \App\Core\Auth::ROLE_MANAGER): ?>
                         <a class="site-nav-link<?= $isCurrentPage('/dashboard') ? ' is-active' : '' ?>" href="/dashboard" <?= $isCurrentPage('/dashboard') ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/customers') ? ' is-active' : '' ?>" href="/customers" <?= $isCurrentPage('/customers') ? 'aria-current="page"' : '' ?>>Clients</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/products') ? ' is-active' : '' ?>" href="/products" <?= $isCurrentPage('/products') ? 'aria-current="page"' : '' ?>>Véhicules</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/categories') ? ' is-active' : '' ?>" href="/categories" <?= $isCurrentPage('/categories') ? 'aria-current="page"' : '' ?>>Catégories</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/reservations') ? ' is-active' : '' ?>" href="/reservations" <?= $isCurrentPage('/reservations') ? 'aria-current="page"' : '' ?>>Réservations</a>
+                        <a class="site-nav-link<?= $isCurrentPage('/payments') ? ' is-active' : '' ?>" href="/payments" <?= $isCurrentPage('/payments') ? 'aria-current="page"' : '' ?>>Paiements</a>
                         <a class="site-nav-link<?= $isCurrentPage('/trash') ? ' is-active' : '' ?>" href="/trash" <?= $isCurrentPage('/trash') ? 'aria-current="page"' : '' ?>>Corbeille</a>
-                    <?php endif; ?>
-                    <a class="site-nav-link<?= $isCurrentPage('/profile') ? ' is-active' : '' ?>" href="/profile" <?= $isCurrentPage('/profile') ? 'aria-current="page"' : '' ?>>Mon profil</a>
-                    <?php if ($currentUser['role'] === \App\Core\Auth::ROLE_ADMIN): ?>
+                    <?php elseif ($currentUser['role'] === \App\Core\Auth::ROLE_ADMIN): ?>
                         <a class="site-nav-link<?= $isCurrentPage('/users') ? ' is-active' : '' ?>" href="/users" <?= $isCurrentPage('/users') ? 'aria-current="page"' : '' ?>>Utilisateurs</a>
                         <a class="site-nav-link<?= $isCurrentPage('/audit-logs') ? ' is-active' : '' ?>" href="/audit-logs" <?= $isCurrentPage('/audit-logs') ? 'aria-current="page"' : '' ?>>Journal</a>
                     <?php endif; ?>

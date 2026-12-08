@@ -22,18 +22,19 @@ final class ReservationController extends Controller
 
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         $status = (string) Flight::request()->query->status;
         if (!in_array($status, ['', 'en_attente', 'confirmee', 'active', 'terminee', 'annulee'], true)) {
             $status = '';
         }
         $filters = ['status' => $status, 'search' => trim((string) Flight::request()->query->search)];
         $page = max(1, (int) Flight::request()->query->page);
-        $result = Reservation::paginate($filters, $page, self::PER_PAGE);
+        $userId = Auth::user()['role'] === Auth::ROLE_USER ? (int) Auth::user()['id'] : null;
+        $result = Reservation::paginate($filters, $page, self::PER_PAGE, $userId);
         $pages = max(1, (int) ceil($result['total'] / self::PER_PAGE));
         $page = min($page, $pages);
         if ((int) Flight::request()->query->page > $pages) {
-            $result = Reservation::paginate($filters, $page, self::PER_PAGE);
+            $result = Reservation::paginate($filters, $page, self::PER_PAGE, $userId);
         }
         $this->render('reservations/index', [
             'title' => 'Réservations',
@@ -47,13 +48,13 @@ final class ReservationController extends Controller
 
     public function create(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         $this->form();
     }
 
     public function store(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         Csrf::verify();
         $data = $this->input();
         if ($data['errors'] !== []) {
@@ -86,12 +87,13 @@ final class ReservationController extends Controller
 
     public function show(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         $reservation = Reservation::findDetailed((int) $id);
         if ($reservation === null) {
             $this->notFound();
             return;
         }
+        Auth::requireReservationAccess($reservation);
         $this->render('reservations/show', [
             'title' => 'Détail de la réservation',
             'reservation' => $reservation,
@@ -103,7 +105,7 @@ final class ReservationController extends Controller
 
     public function edit(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         $reservation = Reservation::findDetailed((int) $id);
         if ($reservation === null) {
             $this->notFound();
@@ -125,7 +127,7 @@ final class ReservationController extends Controller
 
     public function update(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         Csrf::verify();
         $reservation = Reservation::findDetailed((int) $id);
         if ($reservation === null) {
@@ -159,7 +161,7 @@ final class ReservationController extends Controller
 
     public function confirm(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $reason = Reservation::blockingReason((int) $id);
         if ($reason !== null) {
@@ -186,7 +188,7 @@ final class ReservationController extends Controller
 
     public function start(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $reservation = Reservation::findDetailed((int) $id);
         if ($reservation === null) {
@@ -216,17 +218,14 @@ final class ReservationController extends Controller
 
     public function cancel(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         Csrf::verify();
         $reservation = Reservation::findDetailed((int) $id);
         if ($reservation === null) {
             $this->notFound();
             return;
         }
-        $isManager = in_array(Auth::user()['role'], [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN], true);
-        if (!$isManager && (int) $reservation['user_id'] !== (int) Auth::user()['id']) {
-            Flight::halt(403, 'Vous ne pouvez annuler que vos propres réservations.');
-        }
+        Auth::requireReservationAccess($reservation);
         if (!Reservation::changeStatus((int) $id, ['en_attente', 'confirmee'], 'annulee')) {
             $this->statusError((int) $id, 'Cette réservation ne peut plus être annulée.');
             return;
@@ -243,7 +242,9 @@ final class ReservationController extends Controller
             'action' => $action,
             'values' => $values,
             'errors' => $errors,
-            'customers' => Customer::options(),
+            'customers' => Auth::user()['role'] === Auth::ROLE_USER
+                ? Customer::optionsForEmail(Auth::user()['email'])
+                : Customer::options(),
             'products' => Product::reservationOptions(),
             'csrfToken' => Csrf::token(),
         ]);
@@ -251,10 +252,7 @@ final class ReservationController extends Controller
 
     private function assertCanEdit(array $reservation): void
     {
-        $isManager = in_array(Auth::user()['role'], [Auth::ROLE_MANAGER, Auth::ROLE_ADMIN], true);
-        if (!$isManager && (int) $reservation['user_id'] !== (int) Auth::user()['id']) {
-            Flight::halt(403, 'Vous ne pouvez modifier que vos propres réservations.');
-        }
+        Auth::requireReservationAccess($reservation);
     }
 
     private function input(): array
@@ -266,7 +264,10 @@ final class ReservationController extends Controller
             'end_date' => trim((string) ($_POST['end_date'] ?? '')),
         ];
         $errors = [];
-        if (Customer::findActive($values['customer_id']) === null) {
+        $customer = Auth::user()['role'] === Auth::ROLE_USER
+            ? Customer::findActiveForEmail($values['customer_id'], Auth::user()['email'])
+            : Customer::findActive($values['customer_id']);
+        if ($customer === null) {
             $errors[] = 'Choisissez un client actif.';
         }
         $product = Product::findActive($values['product_id']);

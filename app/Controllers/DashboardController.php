@@ -12,7 +12,7 @@ final class DashboardController extends Controller
 {
     public function index(): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $this->render('dashboard/index', [
             'title' => 'Tableau de bord',
             'metrics' => Dashboard::metrics(),

@@ -17,7 +17,7 @@ final class AuthController extends Controller
     public function login(): void
     {
         if (Auth::user() !== null) {
-            $this->redirect('/customers');
+            $this->redirect(Auth::homePath());
             return;
         }
 
@@ -49,13 +49,13 @@ final class AuthController extends Controller
 
         Audit::record('auth.login');
         Auth::flash('success', 'Connexion réussie.');
-        $this->redirect('/customers');
+        $this->redirect(Auth::homePath());
     }
 
     public function register(): void
     {
         if (Auth::user() !== null) {
-            $this->redirect('/customers');
+            $this->redirect(Auth::homePath());
             return;
         }
 
@@ -82,16 +82,11 @@ final class AuthController extends Controller
 
         if ($errors === []) {
             try {
-                $role = Auth::register($name, $email, $password);
+                Auth::register($name, $email, $password);
                 Auth::attempt($email, $password);
                 Audit::record('auth.registered');
-                Auth::flash(
-                    'success',
-                    $role === Auth::ROLE_ADMIN
-                        ? 'Compte administrateur créé. Vous êtes connecté.'
-                        : 'Compte créé. Vous êtes connecté.'
-                );
-                $this->redirect('/customers');
+                Auth::flash('success', 'Compte créé. Vous êtes connecté.');
+                $this->redirect(Auth::homePath());
                 return;
             } catch (PDOException $exception) {
                 if (str_contains($exception->getMessage(), 'UNIQUE constraint failed: users.email')) {

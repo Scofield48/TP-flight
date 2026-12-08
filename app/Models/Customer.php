@@ -101,10 +101,32 @@ final class Customer extends Model
         return $row === false ? null : $row;
     }
 
+    public static function findActiveForEmail(int $id, string $email): ?array
+    {
+        $stmt = self::query(
+            'SELECT * FROM customers
+             WHERE id = :id AND deleted_at IS NULL AND email IS NOT NULL AND email = :email COLLATE NOCASE',
+            ['id' => $id, 'email' => trim($email)]
+        );
+        $row = $stmt->fetch();
+
+        return $row === false ? null : $row;
+    }
+
     public static function options(): array
     {
         return self::query(
             'SELECT id, name, first_name FROM customers WHERE deleted_at IS NULL ORDER BY name, first_name'
+        )->fetchAll();
+    }
+
+    public static function optionsForEmail(string $email): array
+    {
+        return self::query(
+            'SELECT id, name, first_name FROM customers
+             WHERE deleted_at IS NULL AND email IS NOT NULL AND email = :email COLLATE NOCASE
+             ORDER BY name, first_name',
+            ['email' => trim($email)]
         )->fetchAll();
     }
 }

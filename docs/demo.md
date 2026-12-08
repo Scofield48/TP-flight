@@ -3,13 +3,13 @@
 ## Préparation
 
 1. Installer les dépendances, exécuter `php scripts/init_db.php`, puis démarrer le serveur PHP.
-2. Créer le premier compte de démonstration : il reçoit le rôle administrateur ; créer également un deuxième compte utilisateur pour illustrer l'accès refusé.
+2. Utiliser le compte administrateur de démonstration documenté dans le README et créer un compte utilisateur distinct pour illustrer l'accès refusé. Une inscription publique ne confère jamais de rôle administrateur.
 3. Vérifier les données fictives de véhicules et de catégories ; configurer SMTP localement uniquement si la démonstration inclut la réception réelle d'un lien de réinitialisation.
 4. Les identifiants de démonstration doivent être saisis le jour de la présentation et ne doivent pas être enregistrés dans le dépôt.
 
 ## Sept actions imposées par le cahier des charges
 
-1. **Inscription** : créer le premier compte puis se connecter.
+1. **Inscription** : créer un compte utilisateur puis s'y connecter ; toute inscription publique reste au rôle utilisateur.
 2. **Créer un client** : ajouter un client fictif, ouvrir sa fiche et montrer ses données liées.
 3. **Créer une commande** : créer une réservation pour un véhicule et une période libres ; montrer le tarif calculé et l'état en attente.
 4. **Filtrer les données** : rechercher le client et filtrer/ordonner les véhicules ou réservations.

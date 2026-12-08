@@ -17,7 +17,7 @@ final class PasswordResetController extends Controller
     public function requestForm(): void
     {
         if (Auth::user() !== null) {
-            $this->redirect('/customers');
+            $this->redirect(Auth::homePath());
             return;
         }
         $this->render('auth/forgot-password', [

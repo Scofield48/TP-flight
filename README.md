@@ -17,11 +17,16 @@ Puis ouvrir http://localhost:8000
 Prérequis : PHP 8.1 ou plus, Composer et l'extension `pdo_sqlite` (vérifier avec `php -m`).
 Pour activer la réinitialisation par e-mail, copier `.env.example` vers `.env`, puis configurer localement `APP_URL` et les paramètres `MAIL_*`. Ne jamais versionner `.env` ni y copier de secrets dans le dépôt.
 La base est créée dans `storage/rmc.sqlite` à partir de `database/schema.sql` et `database/seed.sql`.
-L'initialisation ajoute uniquement des données fictives de démonstration ; aucun compte utilisateur n'est précréé.
+Le jeu de données inclut des comptes fictifs de démonstration, documentés ci-dessous ; ne jamais charger ce seed sur un serveur exposé.
 
-Lors de la toute première inscription, le premier compte reçoit le rôle administrateur.
-Les inscriptions ultérieures reçoivent le rôle utilisateur ; le formulaire ne permet jamais de choisir son rôle.
-Pour une mise en ligne, créer ce premier compte dans un environnement contrôlé avant d'exposer l'inscription publique.
+Toute inscription publique crée un compte utilisateur ; le formulaire ne permet jamais de choisir son rôle.
+Pour promouvoir explicitement un compte en administrateur, crée-le sur l'application puis lance en local :
+
+```bash
+php scripts/promote_admin.php adresse@example.com
+```
+
+Cette commande est réservée à la ligne de commande et invalide les sessions actives du compte promu. Ne l'exécute que depuis un environnement de confiance.
 
 ## Architecture MVC
 
@@ -38,7 +43,7 @@ Pour une mise en ligne, créer ce premier compte dans un environnement contrôl�
 | `database/` | Schéma SQLite, contraintes et données de démonstration |
 | `storage/` | Base SQLite générée (non versionnée) |
 | `docs/` | Analyse des exigences et livrables de conception |
-| `scripts/` | Initialisation reproductible de la base |
+| `scripts/` | Initialisation reproductible de la base et promotion locale d'un administrateur |
 | `tests/` | Tests de fumée SQLite sur les parcours métier |
 
 ## Parcours d'une requête
@@ -74,4 +79,4 @@ Le thème visuel utilise le bleu nuit et des accents or/cuivre. Les photos enreg
 | agent1@ / agent2@ / agent3@rmc.example.invalid | utilisateur | DemoAgent-RMC-2026 |
 
 Ces mots de passe sont publics : ne jamais charger ce seed sur un serveur exposé.
-Avec ces comptes, une nouvelle inscription reçoit le rôle utilisateur (la règle « premier compte = administrateur » ne vaut que sur une base sans comptes).
+Avec ces comptes, une nouvelle inscription reçoit toujours le rôle utilisateur. La base de démonstration inclut déjà un compte administrateur public ; ne jamais charger ce seed sur un serveur exposé.

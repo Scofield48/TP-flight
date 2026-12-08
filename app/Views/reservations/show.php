@@ -1,6 +1,7 @@
 <?php
 $statusLabels = ['en_attente' => 'En attente', 'confirmee' => 'Confirmée', 'active' => 'En location', 'terminee' => 'Terminée', 'annulee' => 'Annulée'];
-$manager = in_array($currentUser['role'], [\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN], true);
+$manager = $currentUser['role'] === \App\Core\Auth::ROLE_MANAGER;
+$canManageRental = $manager;
 ?>
 <div class="page-heading"><div><p class="eyebrow">Réservation #<?= (int) $reservation['id'] ?></p><h1><?= htmlspecialchars($statusLabels[$reservation['status']] ?? $reservation['status'], ENT_QUOTES, 'UTF-8') ?></h1></div>
     <a class="button button-secondary" href="/reservations">Retour à la liste</a></div>
@@ -37,7 +38,7 @@ $manager = in_array($currentUser['role'], [\App\Core\Auth::ROLE_MANAGER, \App\Co
             <td><?= number_format((int) $payment['amount'], 0, ',', ' ') ?> Ar</td>
         </tr><?php endforeach; ?></tbody>
     </table></div><?php endif; ?>
-    <?php if (!in_array($reservation['status'], ['en_attente', 'annulee'], true) && $paymentTotals['balance'] > 0): ?>
+    <?php if ($canManageRental && !in_array($reservation['status'], ['en_attente', 'annulee'], true) && $paymentTotals['balance'] > 0): ?>
         <form class="inline-workflow-form" action="/reservations/<?= (int) $reservation['id'] ?>/payments" method="post">
             <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
             <div class="field"><label for="amount">Montant à enregistrer (Ar)</label><input class="form-control" id="amount" name="amount" type="number" min="1" max="<?= (int) $paymentTotals['balance'] ?>" required></div>
@@ -60,7 +61,7 @@ $manager = in_array($currentUser['role'], [\App\Core\Auth::ROLE_MANAGER, \App\Co
         </form>
     </section>
 <?php endif; ?>
-<?php if ($reservation['status'] === 'active' && $reservation['return_date'] === null): ?>
+<?php if ($canManageRental && $reservation['status'] === 'active' && $reservation['return_date'] === null): ?>
     <section class="panel rental-panel">
         <h2>Enregistrer le retour</h2>
         <form class="inline-workflow-form" action="/reservations/<?= (int) $reservation['id'] ?>/return" method="post">

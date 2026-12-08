@@ -12,20 +12,19 @@ use App\Models\RentalService;
 use App\Models\Reservation;
 use DateTimeImmutable;
 use DomainException;
-use Flight;
 use PDOException;
 
 final class RentalController extends Controller
 {
     public function payments(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $this->render('payments/index', ['title' => 'Historique des paiements', 'payments' => RentalService::allPayments()]);
     }
 
     public function contract(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $reservation = Reservation::findDetailed((int) $id);
         if ($reservation === null) {
@@ -55,7 +54,7 @@ final class RentalController extends Controller
 
     public function payment(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         if (Reservation::find((int) $id) === null) {
             $this->notFound();
@@ -85,7 +84,7 @@ final class RentalController extends Controller
 
     public function returnVehicle(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         if (Reservation::find((int) $id) === null) {
             $this->notFound();
@@ -127,4 +126,5 @@ final class RentalController extends Controller
         Auth::flash('success', 'Retour enregistré. La location est terminée.');
         $this->redirect('/reservations/' . (int) $id);
     }
+
 }

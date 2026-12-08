@@ -12,10 +12,14 @@ final class Reservation extends Model
 {
     protected static string $table = 'orders';
 
-    public static function paginate(array $filters, int $page, int $perPage): array
+    public static function paginate(array $filters, int $page, int $perPage, ?int $userId = null): array
     {
         $where = ['1 = 1'];
         $params = [];
+        if ($userId !== null) {
+            $where[] = 'o.user_id = :user_id';
+            $params['user_id'] = $userId;
+        }
         if ($filters['status'] !== '') {
             $where[] = 'o.status = :status';
             $params['status'] = $filters['status'];

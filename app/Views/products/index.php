@@ -1,6 +1,6 @@
 <div class="page-heading">
     <div><p class="eyebrow">Catalogue</p><h1>Véhicules</h1><p class="muted"><?= (int) $total ?> résultat<?= $total === 1 ? '' : 's' ?></p></div>
-    <?php if (!empty($currentUser) && in_array($currentUser['role'], [\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN], true)): ?>
+    <?php if (!empty($currentUser) && $currentUser['role'] === \App\Core\Auth::ROLE_MANAGER): ?>
         <a class="button" href="/products/new">Ajouter un véhicule</a>
     <?php endif; ?>
 </div>

@@ -54,13 +54,13 @@ final class ProductController extends Controller
 
     public function create(): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $this->form();
     }
 
     public function store(): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $data = $this->input();
         if ($data['errors'] === []) {
@@ -96,7 +96,7 @@ final class ProductController extends Controller
 
     public function edit(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $product = Product::findActive((int) $id);
         if ($product === null) {
             $this->notFound();
@@ -107,7 +107,7 @@ final class ProductController extends Controller
 
     public function update(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $product = Product::findActive((int) $id);
         if ($product === null) {
@@ -134,7 +134,7 @@ final class ProductController extends Controller
 
     public function delete(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         if (Product::findActive((int) $id) === null) {
             $this->notFound();

@@ -12,7 +12,7 @@ final class HomeController extends Controller
     public function index(): void
     {
         if (Auth::user() !== null) {
-            $this->redirect('/customers');
+            $this->redirect(Auth::homePath());
             return;
         }
 

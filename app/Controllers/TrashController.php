@@ -17,7 +17,7 @@ final class TrashController extends Controller
 
     public function index(): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $page = max(1, (int) \Flight::request()->query->page);
         $customers = Customer::paginateArchived($page, self::PER_PAGE);
         $products = Product::paginateArchived($page, self::PER_PAGE);
@@ -42,7 +42,7 @@ final class TrashController extends Controller
 
     public function restoreCustomer(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $customer = Customer::find((int) $id);
         if ($customer === null || $customer['deleted_at'] === null) {
@@ -57,7 +57,7 @@ final class TrashController extends Controller
 
     public function restoreProduct(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $product = Product::find((int) $id);
         if ($product === null || $product['deleted_at'] === null) {

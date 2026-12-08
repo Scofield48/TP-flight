@@ -69,27 +69,17 @@ final class Auth
     public static function register(string $name, string $email, string $password): string
     {
         $pdo = Database::pdo();
-        $pdo->exec('BEGIN IMMEDIATE');
+        $stmt = $pdo->prepare(
+            'INSERT INTO users (name, email, password_hash, role) VALUES (:name, :email, :password_hash, :role)'
+        );
+        $stmt->execute([
+            'name' => trim($name),
+            'email' => strtolower(trim($email)),
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'role' => self::ROLE_USER,
+        ]);
 
-        try {
-            $count = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
-            $role = $count === 0 ? self::ROLE_ADMIN : self::ROLE_USER;
-            $stmt = $pdo->prepare(
-                'INSERT INTO users (name, email, password_hash, role) VALUES (:name, :email, :password_hash, :role)'
-            );
-            $stmt->execute([
-                'name' => trim($name),
-                'email' => strtolower(trim($email)),
-                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-                'role' => $role,
-            ]);
-            $pdo->exec('COMMIT');
-
-            return $role;
-        } catch (\Throwable $exception) {
-            $pdo->exec('ROLLBACK');
-            throw $exception;
-        }
+        return self::ROLE_USER;
     }
 
     public static function logout(): void
@@ -113,8 +103,51 @@ final class Auth
     {
         self::requireLogin();
         if (!in_array(self::user()['role'], $roles, true)) {
-            Flight::halt(403, 'Accès interdit.');
+            self::forbidden();
         }
+    }
+
+    public static function homePath(): string
+    {
+        return match (self::user()['role'] ?? null) {
+            self::ROLE_ADMIN => '/users',
+            self::ROLE_MANAGER => '/dashboard',
+            self::ROLE_USER => '/products',
+            default => '/',
+        };
+    }
+
+    public static function requireReservationAccess(array $reservation): void
+    {
+        if (!self::canManageReservation($reservation)) {
+            self::forbidden();
+        }
+    }
+
+    public static function canManageReservation(array $reservation): bool
+    {
+        $user = self::user();
+        if ($user === null) {
+            return false;
+        }
+
+        return $user['role'] === self::ROLE_MANAGER
+            || (int) ($reservation['user_id'] ?? 0) === (int) $user['id'];
+    }
+
+    public static function forbidden(): never
+    {
+        http_response_code(403);
+        Flight::response()->status(403);
+        Flight::render('errors/403', ['title' => 'Accès refusé'], 'content');
+        Flight::render('layouts/main', [
+            'title' => 'Accès refusé',
+            'appName' => Flight::get('config')['app']['name'],
+            'tagline' => Flight::get('config')['app']['tagline'],
+            'currentUser' => self::user(),
+            'flash' => self::consumeFlash(),
+        ]);
+        exit;
     }
 
     public static function flash(string $type, string $message): void

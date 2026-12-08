@@ -16,7 +16,7 @@ final class CategoryController extends Controller
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER, Auth::ROLE_MANAGER]);
         $this->render('categories/index', [
             'title' => 'Catégories',
             'categories' => Category::listWithCounts(),
@@ -26,13 +26,13 @@ final class CategoryController extends Controller
 
     public function create(): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $this->form();
     }
 
     public function store(): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         [$name, $description, $errors] = $this->input();
         if ($errors === []) {
@@ -54,7 +54,7 @@ final class CategoryController extends Controller
 
     public function edit(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         $category = Category::find((int) $id);
         if ($category === null) {
             $this->notFound();
@@ -65,7 +65,7 @@ final class CategoryController extends Controller
 
     public function update(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $category = Category::find((int) $id);
         if ($category === null) {
@@ -92,7 +92,7 @@ final class CategoryController extends Controller
 
     public function delete(string $id): void
     {
-        Auth::requireRole([Auth::ROLE_MANAGER, Auth::ROLE_ADMIN]);
+        Auth::requireRole([Auth::ROLE_MANAGER]);
         Csrf::verify();
         $category = Category::find((int) $id);
         if ($category === null) {

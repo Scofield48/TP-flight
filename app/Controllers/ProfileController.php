@@ -15,7 +15,7 @@ final class ProfileController extends Controller
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER]);
         $this->render('profile/index', [
             'title' => 'Mon profil',
             'csrfToken' => Csrf::token(),
@@ -24,7 +24,7 @@ final class ProfileController extends Controller
 
     public function update(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER]);
         Csrf::verify();
         $name = trim((string) ($_POST['name'] ?? ''));
         $email = trim((string) ($_POST['email'] ?? ''));
@@ -62,7 +62,7 @@ final class ProfileController extends Controller
 
     public function updatePassword(): void
     {
-        Auth::requireLogin();
+        Auth::requireRole([Auth::ROLE_USER]);
         Csrf::verify();
         $current = (string) ($_POST['current_password'] ?? '');
         $new = (string) ($_POST['new_password'] ?? '');

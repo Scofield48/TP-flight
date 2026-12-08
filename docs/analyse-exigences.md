@@ -55,7 +55,7 @@ Ces permissions sont une décision d'adaptation à valider par le binôme ; l'ob
 1. **Moteur de base** : la remarque finale du prompt dit à la fois « uniquement SQLite » et « uniquement MySQL ». L'utilisateur a confirmé **SQLite uniquement**. MySQL ne sera pas utilisé.
 2. **Graphique** : la mention « pas forcément un graphique » du prompt contredit le PDF ; le graphique reste obligatoire.
 3. **Rôles persistés** : le visiteur est un état non authentifié, pas un compte à enregistrer en base.
-4. **Inscription initiale** : décision d'initialisation, non exigée par le PDF : le premier compte reçoit administrateur, les inscriptions suivantes utilisateur. Aucun rôle n'est choisi dans le formulaire.
+4. **Inscription initiale** : toute inscription publique reçoit le rôle utilisateur. La promotion en administrateur se fait uniquement depuis une commande locale réservée à l'opérateur.
 5. **Suppression** : les clients sont archivés afin de préserver les références historiques ; la corbeille avec restauration reste une fonctionnalité du niveau 3.
 6. **Réinitialisation par e-mail** : transport retenu par l'utilisateur : SMTP via PHPMailer et variables locales `.env`. Les identifiants réels sont à configurer localement, pas à communiquer ni à versionner.
 7. **Décision utilisateur** : durée facturée par différence des dates (la date de retour est exclue ; 10→13 = 3 jours). Une réservation en attente ne bloque pas le véhicule ; le contrôle a lieu lors de sa confirmation. Un statut actif bloque également la période.

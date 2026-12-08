@@ -20,7 +20,7 @@
     </dl>
 </section>
 
-<?php if (in_array($currentUser['role'], [\App\Core\Auth::ROLE_MANAGER, \App\Core\Auth::ROLE_ADMIN], true)): ?>
+<?php if ($currentUser['role'] === \App\Core\Auth::ROLE_MANAGER): ?>
     <form class="confirm-delete" action="/customers/<?= (int) $customer['id'] ?>/delete" method="post"
           onsubmit="return confirm('Archiver ce client ?');">
         <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
