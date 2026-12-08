@@ -9,7 +9,7 @@
 |---|---|
 | Membre 1 (nom, prénom) | Dixrovafitiavana|
 | ETU 1 (numéro étudiant du membre 1) |004296 |
-| Membre 2 (nom, prénom) | Scofield48 |
+| Membre 2 (nom, prénom) | … |
 | ETU 2 (numéro étudiant du membre 2) | 004343 |
 | Contexte choisi (gargote, papeterie, autre) | location de voiture |
 | Nom du projet | RENT MY CAR (RMC) |
